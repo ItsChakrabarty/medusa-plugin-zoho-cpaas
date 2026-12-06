@@ -1,6 +1,5 @@
 node_modules
 .medusa
-.mercur
 .cache
 .turbo
 coverage

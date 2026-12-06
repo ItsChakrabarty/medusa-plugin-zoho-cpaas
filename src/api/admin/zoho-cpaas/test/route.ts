@@ -12,16 +12,8 @@ import {
 } from "@medusajs/framework/utils"
 
 import { sendZohoCpaasTestWorkflow } from "../../../../workflows/send-zoho-cpaas-test"
+import type { AdminZohoCpaasTestResponse } from "../types"
 import type { AdminSendZohoCpaasTestType } from "../validators"
-
-/** Response of a successful test send. */
-type AdminZohoCpaasTestResponse = {
-  success: boolean
-  channel: "email" | "sms" | "whatsapp"
-  notification_id: string
-  /** Zoho message id (SMS/WhatsApp) or request id (email). */
-  external_id: string | null
-}
 
 /**
  * `POST /admin/zoho-cpaas/test`: runs the `send-zoho-cpaas-test` workflow, then

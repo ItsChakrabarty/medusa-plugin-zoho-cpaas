@@ -57,7 +57,7 @@ interface RuntimeState {
 }
 
 /** Global registry key. `Symbol.for` returns the same symbol in every copy of this package. */
-const STATE_KEY = Symbol.for("mercur-plugin-zoho-cpaas/runtime-config")
+const STATE_KEY = Symbol.for("medusa-plugin-zoho-cpaas/runtime-config")
 
 /**
  * Returns the process-wide state object, creating it on first use.

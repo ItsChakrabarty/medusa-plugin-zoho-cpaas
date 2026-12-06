@@ -6,11 +6,12 @@
  * only a masked hint (e.g. "••••ab12"), and a blank key field means "keep the
  * saved key".
  *
- * Data flows through the typed Mercur client (`client.admin.zohoCpaas.*`), and
- * all text comes from `src/i18n/en.json` under `zohoCpaas`.
+ * It works in both Medusa's admin and the Mercur admin. Data flows through the
+ * plugin's typed client (`zohoCpaasApi`, built on Medusa's JS SDK), and
+ * all text comes from `src/admin/i18n/en.json` under `zohoCpaas`.
  */
 import { useEffect, useState, type ReactNode } from "react"
-import { useTranslation } from "react-i18next"
+
 import {
   Badge,
   Button,
@@ -27,15 +28,20 @@ import {
 } from "@medusajs/ui"
 import { ChatBubbleLeftRight } from "@medusajs/icons"
 import type { RouteConfig } from "@mercurjs/dashboard-sdk"
-import type { InferClientOutput } from "@mercurjs/client"
+import type { ZohoCpaasSettingsView } from "../../../../modules/zoho-cpaas-settings/types"
+import { zohoCpaasApi } from "../../../lib/client"
+import { usePluginT } from "../../../lib/i18n"
 
-import { client } from "../../../lib/client"
-
-/** Sidebar entry under Settings. The label is an i18n key in the default namespace. */
+/**
+ * Sidebar entry under Settings. The label is an i18n key in the default
+ * namespace. Mercur lists it under the "Communication" group declared in
+ * `_navigation.ts`; Medusa's admin ignores `group` and lists it under Extensions.
+ */
 export const config: RouteConfig = {
   label: "zohoCpaas.title",
   icon: ChatBubbleLeftRight,
   translationNs: "translation",
+  group: "communication",
 }
 
 /** Breadcrumb shown in the top bar. */
@@ -43,10 +49,8 @@ export const handle = {
   breadcrumb: () => "Zoho CPaaS",
 }
 
-/** Settings as returned by `GET /admin/zoho-cpaas/settings`, inferred from the route. */
-type Settings = InferClientOutput<
-  typeof client.admin.zohoCpaas.settings.query
->["settings"]
+/** Settings as returned by `GET /admin/zoho-cpaas/settings`. */
+type Settings = ZohoCpaasSettingsView
 
 type Channel = "email" | "sms" | "whatsapp"
 
@@ -188,7 +192,7 @@ function toForm(s: Settings): Form {
 /**
  * Extracts a displayable message from a client error.
  *
- * @param e - Error thrown by the typed client (a ClientError carrying the backend's message).
+ * @param e - Error thrown by the client (the JS SDK's FetchError carries the backend's message).
  * @param fallback - Text to show when the error has no message.
  * @returns The message.
  */
@@ -203,7 +207,7 @@ function errorMessage(e: unknown, fallback: string): string {
  * States: loading, load error (with retry), and loaded (form plus test section).
  */
 export default function ZohoCpaasSettingsPage() {
-  const { t } = useTranslation()
+  const t = usePluginT()
   const [settings, setSettings] = useState<Settings | null>(null)
   const [form, setForm] = useState<Form | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -216,8 +220,8 @@ export default function ZohoCpaasSettingsPage() {
   // the page unmounted (or a newer load started) meanwhile.
   useEffect(() => {
     let cancelled = false
-    client.admin.zohoCpaas.settings
-      .query()
+    zohoCpaasApi
+      .getSettings()
       .then(({ settings }) => {
         if (cancelled) return
         setSettings(settings)
@@ -286,7 +290,7 @@ export default function ZohoCpaasSettingsPage() {
 
     setSaving(true)
     try {
-      const { settings } = await client.admin.zohoCpaas.settings.mutate({
+      const { settings } = await zohoCpaasApi.saveSettings({
         region: form.region,
         default_country_code: form.default_country_code.trim() || null,
         email: {
@@ -573,7 +577,7 @@ function ChannelSection(props: {
   warning?: string
   children: ReactNode
 }) {
-  const { t } = useTranslation()
+  const t = usePluginT()
   const { channel, description, settings, form, onChange, warning, children } =
     props
   const saved = settings[channel]
@@ -689,7 +693,7 @@ function ChannelSection(props: {
  * @param props.settings - Saved settings, to mark switched-off channels.
  */
 function TestSection({ settings }: { settings: Settings }) {
-  const { t } = useTranslation()
+  const t = usePluginT()
   const [channel, setChannel] = useState<Channel>("email")
   const [to, setTo] = useState("")
   const [template, setTemplate] = useState("")
@@ -714,7 +718,7 @@ function TestSection({ settings }: { settings: Settings }) {
     setSending(true)
     setResult(null)
     try {
-      const res = await client.admin.zohoCpaas.test.mutate({
+      const res = await zohoCpaasApi.sendTest({
         channel,
         to: to.trim(),
         template: template.trim() || undefined,

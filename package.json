@@ -1,15 +1,15 @@
 {
-  "name": "mercur-plugin-zoho-cpaas",
-  "version": "0.1.1",
-  "description": "Zoho CPaaS for Medusa v2 and Mercur: email, SMS and WhatsApp notification provider, encrypted settings, admin settings page and test sends.",
+  "name": "medusa-plugin-zoho-cpaas",
+  "version": "0.2.0",
+  "description": "Zoho CPaaS for Medusa v2: email, SMS and WhatsApp notification provider with encrypted settings, an admin settings page and test sends. Works in Medusa stores and Mercur marketplaces.",
   "license": "MIT",
-  "homepage": "https://github.com/ItsChakrabarty/mercur-plugin-zoho-cpaas#readme",
+  "homepage": "https://github.com/ItsChakrabarty/medusa-plugin-zoho-cpaas#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ItsChakrabarty/mercur-plugin-zoho-cpaas.git"
+    "url": "git+https://github.com/ItsChakrabarty/medusa-plugin-zoho-cpaas.git"
   },
   "bugs": {
-    "url": "https://github.com/ItsChakrabarty/mercur-plugin-zoho-cpaas/issues"
+    "url": "https://github.com/ItsChakrabarty/medusa-plugin-zoho-cpaas/issues"
   },
   "keywords": [
     "medusa",
@@ -17,17 +17,18 @@
     "medusa-plugin",
     "medusa-plugin-integration",
     "medusa-plugin-notification",
-    "mercur",
     "zoho",
     "zoho-cpaas",
     "zeptomail",
     "email",
     "sms",
     "whatsapp",
-    "notifications"
+    "notifications",
+    "mercur"
   ],
   "files": [
     ".medusa/server",
+    "medusa-admin.mjs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -39,11 +40,14 @@
     "./.medusa/server/src/modules/*": "./.medusa/server/src/modules/*/index.js",
     "./modules/*": "./.medusa/server/src/modules/*/index.js",
     "./providers/*": "./.medusa/server/src/providers/*/index.js",
+    "./admin": {
+      "import": "./medusa-admin.mjs",
+      "default": "./medusa-admin.mjs"
+    },
     "./*": "./.medusa/server/src/*.js"
   },
   "scripts": {
-    "codegen": "mercurjs codegen",
-    "build": "mercurjs codegen && mercurjs plugin:build",
+    "build": "mercurjs plugin:build",
     "check-types": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.check.json && tsc -p tsconfig.dashboard.json",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -51,24 +55,21 @@
   },
   "peerDependencies": {
     "@medusajs/framework": ">=2.5.0 <3",
-    "@medusajs/medusa": ">=2.5.0 <3",
     "@medusajs/icons": ">=2.5.0 <3",
+    "@medusajs/js-sdk": ">=2.5.0 <3",
+    "@medusajs/medusa": ">=2.5.0 <3",
     "@medusajs/ui": ">=4.0.0 <5",
-    "@mercurjs/admin": ">=2.4.0 <3",
-    "@mercurjs/client": ">=2.4.0 <3",
-    "@mercurjs/dashboard-sdk": ">=2.4.0 <3",
     "react": "^18.3.0",
-    "react-i18next": ">=15"
+    "react-i18next": ">=13 <18"
   },
   "devDependencies": {
     "@medusajs/cli": "2.22.3",
     "@medusajs/framework": "2.22.3",
     "@medusajs/icons": "2.22.3",
+    "@medusajs/js-sdk": "2.22.3",
     "@medusajs/medusa": "2.22.3",
     "@medusajs/ui": "4.2.3",
-    "@mercurjs/admin": "2.4.1",
     "@mercurjs/cli": "2.4.1",
-    "@mercurjs/client": "2.4.1",
     "@mercurjs/dashboard-sdk": "2.4.1",
     "@swc/core": "^1.7.28",
     "@types/node": "^22.10.0",

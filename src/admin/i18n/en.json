@@ -1,6 +1,7 @@
 {
   "zohoCpaas": {
     "title": "Zoho CPaaS",
+    "navGroup": "Communication",
     "description": "API keys for sending email, SMS and WhatsApp through Zoho CPaaS. Keys are stored encrypted and never shown again after saving.",
     "loading": "Loading…",
     "loadError": "Could not load settings: {{message}}",

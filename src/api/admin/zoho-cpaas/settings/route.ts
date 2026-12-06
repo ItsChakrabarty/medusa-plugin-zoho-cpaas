@@ -9,12 +9,9 @@ import type {
 
 import { ZOHO_CPAAS_SETTINGS_MODULE } from "../../../../modules/zoho-cpaas-settings"
 import type ZohoCpaasSettingsModuleService from "../../../../modules/zoho-cpaas-settings/service"
-import type { ZohoCpaasSettingsView } from "../../../../modules/zoho-cpaas-settings/types"
 import { updateZohoCpaasSettingsWorkflow } from "../../../../workflows/update-zoho-cpaas-settings"
+import type { AdminZohoCpaasSettingsResponse } from "../types"
 import type { AdminUpdateZohoCpaasSettingsType } from "../validators"
-
-/** Response of both handlers. API keys appear only as masked hints. */
-type AdminZohoCpaasSettingsResponse = { settings: ZohoCpaasSettingsView }
 
 /**
  * `GET /admin/zoho-cpaas/settings`: returns the current settings with API keys

@@ -1,6 +1,6 @@
-# mercur-plugin-zoho-cpaas
+# medusa-plugin-zoho-cpaas
 
-[Zoho CPaaS](https://www.zoho.com/cpaas/) for [Medusa v2](https://medusajs.com) and [Mercur](https://mercurjs.com) marketplaces, packaged as a [Medusa plugin](https://docs.medusajs.com/learn/fundamentals/plugins). It sends email, SMS and WhatsApp through Zoho, and lets operators manage the keys in the admin.
+[Zoho CPaaS](https://www.zoho.com/cpaas/) for [Medusa v2](https://medusajs.com) stores and [Mercur](https://mercurjs.com) marketplaces, packaged as a [Medusa plugin](https://docs.medusajs.com/learn/fundamentals/plugins). It sends email, SMS and WhatsApp through Zoho, and lets operators manage the keys in the admin.
 
 | Channel | Zoho API | Notes |
 |---|---|---|
@@ -12,22 +12,22 @@ What the plugin adds to your app:
 
 | Part | What it does |
 |---|---|
-| Notification provider (`mercur-plugin-zoho-cpaas/providers/zoho-cpaas`) | Sends `email`, `sms` and `whatsapp` notifications. All ten Zoho data centers. |
+| Notification provider (`medusa-plugin-zoho-cpaas/providers/zoho-cpaas`) | Sends `email`, `sms` and `whatsapp` notifications. All ten Zoho data centers. |
 | Settings module (`zohoCpaasSettings`) | Stores keys per channel, encrypted with AES-256-GCM. The admin only ever sees the last four characters. |
 | Admin API | `GET`/`POST /admin/zoho-cpaas/settings`, `POST /admin/zoho-cpaas/test` (send a test message). |
-| Admin screen | **Settings → Zoho CPaaS** in the Mercur admin panel. |
-| Workflows | `updateZohoCpaasSettingsWorkflow`, `sendZohoCpaasTestWorkflow` (from `mercur-plugin-zoho-cpaas/workflows`). |
+| Admin screen | Medusa admin: **Settings → Extensions → Zoho CPaaS**. Mercur admin: **Settings → Communication → Zoho CPaaS**. |
+| Workflows | `updateZohoCpaasSettingsWorkflow`, `sendZohoCpaasTestWorkflow` (from `medusa-plugin-zoho-cpaas/workflows`). |
 
 > This is a community package, not an official Zoho, Medusa or Mercur product.
 
 ## Install
 
 ```bash
-npm install mercur-plugin-zoho-cpaas
+npm install medusa-plugin-zoho-cpaas
 # or: yarn add / pnpm add / bun add
 ```
 
-Requires Node 20+, Medusa 2.5 or later and Mercur 2.4 or later. It's tested with Medusa 2.22 and Mercur 2.4.
+Requires Node 20+ and Medusa 2.5 or later. Mercur is optional: the plugin works in any Medusa store, and in Mercur 2.4+ marketplaces it also places its page under a **Communication** settings group. Tested with Medusa 2.22 and Mercur 2.4.
 
 ## Zoho setup
 
@@ -45,7 +45,7 @@ module.exports = defineConfig({
   // ...
   plugins: [
     {
-      resolve: "mercur-plugin-zoho-cpaas",
+      resolve: "medusa-plugin-zoho-cpaas",
       options: {
         // Encrypts saved API keys. Use a long random value and keep it stable:
         // changing it makes saved keys unreadable.
@@ -66,7 +66,7 @@ module.exports = defineConfig({
             options: { channels: ["feed"] },
           },
           {
-            resolve: "mercur-plugin-zoho-cpaas/providers/zoho-cpaas",
+            resolve: "medusa-plugin-zoho-cpaas/providers/zoho-cpaas",
             id: "zoho-cpaas",
             options: {
               channels: ["email", "sms", "whatsapp"],
@@ -89,7 +89,7 @@ Then run the plugin's migration and start the app:
 npx medusa db:migrate
 ```
 
-Open the admin, go to **Settings → Zoho CPaaS**, paste each channel's API key, set the sender details and save. Use **Send a test** to check a channel.
+Open the admin, go to the **Zoho CPaaS** settings page (under **Extensions** in Medusa's admin, **Communication** in Mercur's), paste each channel's API key, set the sender details and save. Use **Send a test** to check a channel.
 
 ### Plugin options
 
@@ -131,10 +131,10 @@ Every key can also be set here instead of in the admin. Admin values win field b
 
 The settings module registers a resolver with the provider at startup. The provider reads it on each send, cached for 30 seconds per process, and saving in the admin clears the cache. If the resolver fails, the provider keeps the last good value. A channel switched off in the admin is off even if an env key exists.
 
-If you only want the provider (no admin screen), you can still use it on its own: skip the `plugins` entry, leave `runtimeConfig` off and pass keys as options. To feed keys from your own storage, use the hooks from `mercur-plugin-zoho-cpaas/lib`:
+If you only want the provider (no admin screen), you can still use it on its own: skip the `plugins` entry, leave `runtimeConfig` off and pass keys as options. To feed keys from your own storage, use the hooks from `medusa-plugin-zoho-cpaas/lib`:
 
 ```ts
-import { setZohoCpaasConfigResolver, invalidateZohoCpaasConfig } from "mercur-plugin-zoho-cpaas/lib"
+import { setZohoCpaasConfigResolver, invalidateZohoCpaasConfig } from "medusa-plugin-zoho-cpaas/lib"
 
 setZohoCpaasConfigResolver(async () => {
   const s = await loadSettingsFromDb() // your code; decrypt keys here
@@ -222,7 +222,7 @@ Attachments are supported for email. Medusa attachments with `disposition: "inli
 Zoho doesn't document delivery webhooks for these APIs, but it does expose message logs. Use the bundled client:
 
 ```ts
-import { ZohoCpaasClient } from "mercur-plugin-zoho-cpaas/lib"
+import { ZohoCpaasClient } from "medusa-plugin-zoho-cpaas/lib"
 
 const zoho = new ZohoCpaasClient({ region: "in" })
 const log = await zoho.getSmsMessage(process.env.ZOHO_CPAAS_SMS_API_KEY!, notification.external_id!)
@@ -241,12 +241,16 @@ Look up codes in Zoho's error tables for [email](https://www.zoho.com/cpaas/help
 
 ```bash
 npm install
-npm run build        # mercurjs codegen + plugin build into .medusa/server
+npm run build        # server code + one admin bundle for both panels, into .medusa/server
 npm run check-types  # server code, tests and admin screens
 npm test             # vitest; Zoho is mocked at the HTTP layer
 ```
 
-To try changes in an app, add the plugin to the app's `package.json` (`"mercur-plugin-zoho-cpaas": "workspace:*"` in a monorepo, or `npx medusa plugin:publish` + `npx medusa plugin:add mercur-plugin-zoho-cpaas` with yalc), rebuild the plugin after each change and restart the app. In a Bun workspace, use the hoisted linker (`[install] linker = "hoisted"` in `bunfig.toml`) so the plugin and the app share one copy of Medusa.
+To try changes in an app, add the plugin to the app's `package.json` (`"medusa-plugin-zoho-cpaas": "workspace:*"` in a monorepo, or `npx medusa plugin:publish` + `npx medusa plugin:add medusa-plugin-zoho-cpaas` with yalc), rebuild the plugin after each change and restart the app. In a Bun workspace, use the hoisted linker (`[install] linker = "hoisted"` in `bunfig.toml`) so the plugin and the app share one copy of Medusa.
+
+### How the admin screen works in both panels
+
+The screen is built once (by Mercur's CLI) into `.medusa/server/src/admin/index.mjs`. The Mercur admin reads that file directly, including `_navigation.ts` (the Communication group). Medusa's admin loads `medusa-admin.mjs` (the package's `./admin` export), which re-exports the same build in the shape Medusa expects. API calls go through Medusa's JS SDK and use whichever login the panel has: Mercur's token, Medusa's token in JWT mode, or Medusa's session cookie. Texts come from the panel's translations when it has them, otherwise from the plugin's bundled English.
 
 ## License
 
