@@ -98,3 +98,73 @@ export function secretHint(plain: string | null): string | null {
   }
   return plain.length <= 8 ? "••••" : `••••${plain.slice(-4)}`
 }
+
+/** Shortest encryption secret accepted in production (32 characters ≈ 192+ bits of randomness). */
+export const MIN_ENCRYPTION_SECRET_LENGTH = 32
+
+/** Fallback used only outside production when no secret is configured at all. */
+const DEV_FALLBACK_SECRET_ = "supersecret"
+
+/** Inputs of {@link resolveEncryptionSecret}. */
+export type ResolveEncryptionSecretInput = {
+  /** The `encryptionSecret` plugin option (normally `SETTINGS_ENCRYPTION_SECRET`). */
+  encryptionSecret?: string
+  /** Name shown in messages, e.g. "Zoho CPaaS settings". */
+  label: string
+  /** Environment to read `NODE_ENV` and `COOKIE_SECRET` from. Defaults to `process.env`. */
+  env?: Record<string, string | undefined>
+  /** Called with a warning when a fallback secret is used (outside production only). */
+  warn?: (message: string) => void
+}
+
+/**
+ * Picks the secret that saved API keys are encrypted with.
+ *
+ * Why this exists: this package is public, so any built-in fallback value is
+ * known to everyone. In production a missing or short secret would let anyone
+ * with a database dump decrypt the saved keys, so the module refuses to start
+ * instead of falling back. Outside production it falls back to `COOKIE_SECRET`
+ * and then to a fixed development value, with a warning, so local setups keep
+ * working without extra configuration.
+ *
+ * @param input - The configured secret, a label for messages, the environment
+ *   and an optional warning callback.
+ * @returns The secret to derive the encryption key from.
+ * @throws Error when `NODE_ENV` is `production` and `encryptionSecret` is missing
+ *   or shorter than {@link MIN_ENCRYPTION_SECRET_LENGTH} characters.
+ */
+export function resolveEncryptionSecret(
+  input: ResolveEncryptionSecretInput
+): string {
+  const env = input.env ?? process.env
+  const configured = input.encryptionSecret?.trim()
+  const production = env.NODE_ENV === "production"
+
+  // Production: only an explicit, long enough secret is safe. Fail at startup
+  // with instructions rather than encrypt with a guessable value.
+  if (production) {
+    if (!configured) {
+      throw new Error(
+        `${input.label}: an encryption secret is required in production. Set SETTINGS_ENCRYPTION_SECRET to a random value of at least ${MIN_ENCRYPTION_SECRET_LENGTH} characters and pass it as the plugin's encryptionSecret option.`
+      )
+    }
+    if (configured.length < MIN_ENCRYPTION_SECRET_LENGTH) {
+      throw new Error(
+        `${input.label}: the encryption secret is too short (${configured.length} characters). Use a random value of at least ${MIN_ENCRYPTION_SECRET_LENGTH} characters.`
+      )
+    }
+    return configured
+  }
+
+  if (configured) {
+    return configured
+  }
+
+  // Development and tests: keep working, but say which fallback is in use.
+  // Keys saved with a fallback become unreadable once a real secret is set.
+  const cookieSecret = env.COOKIE_SECRET?.trim()
+  input.warn?.(
+    `${input.label}: SETTINGS_ENCRYPTION_SECRET is not set; using ${cookieSecret ? "COOKIE_SECRET" : "a built-in development secret"} to encrypt saved keys. This is refused in production.`
+  )
+  return cookieSecret || DEV_FALLBACK_SECRET_
+}

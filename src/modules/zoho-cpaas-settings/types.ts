@@ -11,7 +11,10 @@ export type ZohoCpaasSettingsChannel = "email" | "sms" | "whatsapp"
 
 /** Options passed to the module in `medusa-config.ts`. */
 export type ZohoCpaasSettingsModuleOptions = {
-  /** Secret used to encrypt stored API keys. Changing it makes saved keys unreadable. */
+  /**
+   * Secret used to encrypt stored API keys. Changing it makes saved keys
+   * unreadable. Required in production (at least 32 characters).
+   */
   encryptionSecret?: string
   /** Channels that have API keys in environment variables, shown in the admin as a fallback. */
   envChannels?: ZohoCpaasSettingsChannel[]

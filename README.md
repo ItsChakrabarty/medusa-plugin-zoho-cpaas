@@ -95,7 +95,7 @@ Open the admin, go to **Settings → Zoho CPaaS**, paste each channel's API key,
 
 | Option | Type | Description |
 |---|---|---|
-| `encryptionSecret` | `string` | Secret for encrypting saved keys. Falls back to `COOKIE_SECRET` with a warning. |
+| `encryptionSecret` | `string` | Secret for encrypting saved keys. **Required in production**, at least 32 random characters: the app won't start without it. In development it falls back to `COOKIE_SECRET`, then a built-in value, with a warning. Generate one with `openssl rand -base64 32`. |
 | `envChannels` | `("email" \| "sms" \| "whatsapp")[]` | Channels that also have keys in env variables, so the admin can show "using env key". |
 
 ### Provider options

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Security: the settings module now refuses to start in production unless `encryptionSecret` is set and at least 32 characters long. Before, it silently fell back to `COOKIE_SECRET` or a built-in value that is public in this repository, so saved keys could be decrypted by anyone with a database copy. Development keeps the fallbacks, with a warning.
+- New export `resolveEncryptionSecret` (in `lib/secret-crypto`).
+
 ## 0.1.0
 
 - First release, as a Medusa plugin (`mercur-plugin-zoho-cpaas`).

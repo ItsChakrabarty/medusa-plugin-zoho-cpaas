@@ -23,6 +23,7 @@ import {
 import {
   decryptSecret,
   encryptSecret,
+  resolveEncryptionSecret,
   secretHint,
 } from "../../lib/secret-crypto"
 import { ZohoCpaasConfig } from "./models/zoho-cpaas-config"
@@ -107,13 +108,13 @@ export default class ZohoCpaasSettingsModuleService extends MedusaService({
     this.logger_ = container.logger as Logger | undefined
     this.envChannels_ = new Set(options.envChannels ?? [])
 
-    if (!options.encryptionSecret) {
-      this.logger_?.warn(
-        "Zoho CPaaS settings: SETTINGS_ENCRYPTION_SECRET is not set; using COOKIE_SECRET to encrypt stored API keys."
-      )
-    }
-    this.secret_ =
-      options.encryptionSecret || process.env.COOKIE_SECRET || "supersecret"
+    // Refuses to start in production without a strong secret (see
+    // resolveEncryptionSecret); falls back with a warning in development.
+    this.secret_ = resolveEncryptionSecret({
+      encryptionSecret: options.encryptionSecret,
+      label: "Zoho CPaaS settings",
+      warn: (message) => this.logger_?.warn(message),
+    })
 
     // The provider calls this (cached for 30 s per process) before each send.
     setZohoCpaasConfigResolver(() => this.getRuntimeConfig(), {

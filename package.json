@@ -1,6 +1,6 @@
 {
   "name": "mercur-plugin-zoho-cpaas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zoho CPaaS for Medusa v2 and Mercur: email, SMS and WhatsApp notification provider, encrypted settings, admin settings page and test sends.",
   "license": "MIT",
   "homepage": "https://github.com/ItsChakrabarty/mercur-plugin-zoho-cpaas#readme",
