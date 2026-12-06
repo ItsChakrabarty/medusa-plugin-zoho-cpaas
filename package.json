@@ -1,0 +1,90 @@
+{
+  "name": "mercur-plugin-zoho-cpaas",
+  "version": "0.1.0",
+  "description": "Zoho CPaaS for Medusa v2 and Mercur: email, SMS and WhatsApp notification provider, encrypted settings, admin settings page and test sends.",
+  "license": "MIT",
+  "homepage": "https://github.com/ItsChakrabarty/mercur-plugin-zoho-cpaas#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ItsChakrabarty/mercur-plugin-zoho-cpaas.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ItsChakrabarty/mercur-plugin-zoho-cpaas/issues"
+  },
+  "keywords": [
+    "medusa",
+    "medusa-v2",
+    "medusa-plugin",
+    "medusa-plugin-integration",
+    "medusa-plugin-notification",
+    "mercur",
+    "zoho",
+    "zoho-cpaas",
+    "zeptomail",
+    "email",
+    "sms",
+    "whatsapp",
+    "notifications"
+  ],
+  "files": [
+    ".medusa/server",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./workflows": "./.medusa/server/src/workflows/index.js",
+    "./lib": "./.medusa/server/src/lib/index.js",
+    "./.medusa/server/src/modules/*": "./.medusa/server/src/modules/*/index.js",
+    "./modules/*": "./.medusa/server/src/modules/*/index.js",
+    "./providers/*": "./.medusa/server/src/providers/*/index.js",
+    "./*": "./.medusa/server/src/*.js"
+  },
+  "scripts": {
+    "codegen": "mercurjs codegen",
+    "build": "mercurjs codegen && mercurjs plugin:build",
+    "check-types": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.check.json && tsc -p tsconfig.dashboard.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && npm run check-types && npm test"
+  },
+  "peerDependencies": {
+    "@medusajs/framework": ">=2.5.0 <3",
+    "@medusajs/medusa": ">=2.5.0 <3",
+    "@medusajs/icons": ">=2.5.0 <3",
+    "@medusajs/ui": ">=4.0.0 <5",
+    "@mercurjs/admin": ">=2.4.0 <3",
+    "@mercurjs/client": ">=2.4.0 <3",
+    "@mercurjs/dashboard-sdk": ">=2.4.0 <3",
+    "react": "^18.3.0",
+    "react-i18next": ">=15"
+  },
+  "devDependencies": {
+    "@medusajs/cli": "2.22.3",
+    "@medusajs/framework": "2.22.3",
+    "@medusajs/icons": "2.22.3",
+    "@medusajs/medusa": "2.22.3",
+    "@medusajs/ui": "4.2.3",
+    "@mercurjs/admin": "2.4.1",
+    "@mercurjs/cli": "2.4.1",
+    "@mercurjs/client": "2.4.1",
+    "@mercurjs/dashboard-sdk": "2.4.1",
+    "@swc/core": "^1.7.28",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-i18next": "17.0.8",
+    "typescript": "5.9.3",
+    "vite": "^6.4.3",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

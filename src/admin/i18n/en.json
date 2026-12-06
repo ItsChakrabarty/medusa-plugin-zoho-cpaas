@@ -1,0 +1,93 @@
+{
+  "zohoCpaas": {
+    "title": "Zoho CPaaS",
+    "description": "API keys for sending email, SMS and WhatsApp through Zoho CPaaS. Keys are stored encrypted and never shown again after saving.",
+    "loading": "Loading…",
+    "loadError": "Could not load settings: {{message}}",
+    "retry": "Retry",
+    "save": "Save",
+    "saved": "Zoho CPaaS settings saved",
+    "genericError": "Something went wrong.",
+    "templatesInvalid": "{{channel}} templates: {{error}}",
+    "pairInvalid": "\"{{line}}\" should look like name = value",
+    "channels": {
+      "email": "Email",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp"
+    },
+    "regions": {
+      "in": "India (zoho.in)",
+      "com": "United States (zoho.com)",
+      "eu": "Europe (zoho.eu)",
+      "uk": "United Kingdom (zoho.uk)",
+      "com.au": "Australia (zoho.com.au)",
+      "ca": "Canada (zohocloud.ca)",
+      "jp": "Japan (zoho.jp)",
+      "sg": "Singapore (zoho.sg)",
+      "ae": "UAE (zoho.ae)",
+      "sa": "Saudi Arabia (zoho.sa)"
+    },
+    "general": {
+      "region": "Data center",
+      "regionHint": "Where your Zoho CPaaS account is hosted. SMS is only available in India.",
+      "countryCode": "Default country code",
+      "countryCodeHint": "Added to phone numbers saved without one, e.g. +91."
+    },
+    "channel": {
+      "on": "On",
+      "off": "Off",
+      "keySaved": "Key saved",
+      "usingEnvKey": "Using env key",
+      "apiKey": "API key",
+      "apiKeyPlaceholder": "Paste the Agent's API key",
+      "remove": "Remove",
+      "keep": "Keep",
+      "keyNone": "No key saved yet.",
+      "keyUnreadable": "The saved key can't be decrypted (the encryption secret changed). Enter it again.",
+      "keyWillBeRemoved": "The saved key will be removed when you save.",
+      "keySavedHint": "Saved key {{hint}}. Leave blank to keep it.",
+      "keyFromEnv": "No key saved here. A key from the server environment is used.",
+      "templates": "Template mapping (optional)",
+      "templatesHint": "One per line: medusa-template-name = alias:zoho-alias (or key:zoho-template-key). Unmapped names are sent as aliases."
+    },
+    "email": {
+      "description": "Transactional email such as order confirmations and seller invitations.",
+      "from": "From address",
+      "fromHint": "Sender, e.g. \"Marketplace <noreply@yourdomain.com>\". The domain must be verified in Zoho.",
+      "bounce": "Bounce address (optional)",
+      "bounceHint": "Verified bounce address under the Agent's domain."
+    },
+    "sms": {
+      "description": "DLT-approved SMS templates. Zoho offers SMS only in the India data center.",
+      "senderKey": "Sender key",
+      "senderKeyHint": "Key of your approved sender ID in the Agent.",
+      "regionWarning": "SMS only works when the data center is India."
+    },
+    "whatsapp": {
+      "description": "Approved WhatsApp Business template messages.",
+      "from": "Sender number",
+      "fromHint": "WhatsApp number connected to the Agent, with country code.",
+      "agentId": "Agent ID (optional)",
+      "agentIdHint": "Only needed if the key's default Agent is not the one to send from."
+    },
+    "test": {
+      "title": "Send a test",
+      "description": "Uses the saved settings. Save your changes first.",
+      "channel": "Channel",
+      "channelOff": "{{channel}} (off)",
+      "toEmail": "Send to email",
+      "toPhone": "Send to phone",
+      "template": "Template",
+      "templateOptional": "Template (optional)",
+      "templateHint": "Approved template alias or key.",
+      "templateHintEmail": "Leave blank to send a plain test email.",
+      "variables": "Template variables (optional)",
+      "variablesHint": "One per line: name = value",
+      "variablesInvalid": "Variables: {{error}}",
+      "send": "Send test",
+      "sent": "Test {{channel}} sent",
+      "resultEmail": "Sent. Zoho request id: {{id}}",
+      "resultMessage": "Sent. Zoho message id: {{id}}"
+    }
+  }
+}
